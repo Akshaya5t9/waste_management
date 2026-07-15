@@ -1,0 +1,78 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: #FFFFFF;
+  color: #132018;
+  font-family: "Inter", sans-serif;
+  background-image:
+    linear-gradient(180deg, rgba(30,145,80,0.06), transparent 260px),
+    radial-gradient(circle at 1px 1px, rgba(19,32,24,0.06) 1px, transparent 0);
+  background-size: 100% 100%, 20px 20px;
+}
+
+::selection { background: #1E9150; color: #FFFFFF; }
+:focus-visible { outline: 2px solid #1E9150; outline-offset: 2px; }
+
+.disp { font-family: "Space Grotesk", sans-serif; }
+.label { font-family: "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #D3E0CC;
+  background-color: #FFFFFF;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: #132018;
+}
+.input::placeholder { color: #8CA084; }
+.input:focus { outline: none; border-color: #1E9150; }
+
+.btn-primary {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  border-radius: 0.5rem;
+  background-color: #1E9150;
+  color: #FFFFFF;
+  padding: 0.7rem 1.25rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn-primary:hover { transform: translateY(-1px); background-color: #187A42; }
+.btn-primary:disabled { opacity: 0.4; transform: none; cursor: not-allowed; }
+
+.btn-ghost {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  border-radius: 0.5rem;
+  border: 1px solid #D3E0CC;
+  color: #132018;
+  padding: 0.65rem 1.2rem;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.btn-ghost:hover { border-color: #1E9150; color: #1E9150; }
+
+.card { border: 1px solid #D3E0CC; background-color: #F3F7F1; border-radius: 0.75rem; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #D3E0CC; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
