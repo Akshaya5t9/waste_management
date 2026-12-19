@@ -6,7 +6,7 @@ import { useToast } from "../hooks/useToast";
 import { getWasteType } from "../utils/wasteTypes";
 import API from "../api/api";
 
-const BASE = "http://127.0.0.1:8000";
+const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function InterestModal({ listing, onClose, onSubmit }) {
   const [message, setMessage] = useState("");

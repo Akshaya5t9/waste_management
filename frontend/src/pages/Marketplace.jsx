@@ -7,7 +7,7 @@ import { WASTE_TYPES, getWasteType } from "../utils/wasteTypes";
 import API from "../api/api";
 
 const TYPE_OPTIONS = ["All", ...WASTE_TYPES.map((w) => w.label)];
-const BASE = "http://127.0.0.1:8000";
+const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function PriceBadge({ priceType, priceValue }) {
   if (!priceType) return null;

@@ -6,7 +6,7 @@ import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import API from "../api/api";
 
-const BASE = "http://127.0.0.1:8000";
+const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const CATEGORY_DESC = {
   "Metal Scrap":       "Ferrous and non-ferrous metal offcuts, shavings, turnings, and scrap from manufacturing. Commonly recycled into new alloys and construction materials.",
