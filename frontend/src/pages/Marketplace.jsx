@@ -4,10 +4,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { WASTE_TYPES, getWasteType } from "../utils/wasteTypes";
-import API from "../api/api";
+import API, { getApiErrorMessage, getImageUrl } from "../api/api";
 
 const TYPE_OPTIONS = ["All", ...WASTE_TYPES.map((w) => w.label)];
-const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function PriceBadge({ priceType, priceValue }) {
   if (!priceType) return null;
@@ -67,7 +66,7 @@ function InterestModal({ listing, onClose, onSubmit }) {
 
 function ListingCard({ listing, onInterest, alreadySent }) {
   const wt = getWasteType(listing.waste_type);
-  const imgSrc = listing.image_url ? `${BASE}${listing.image_url}` : null;
+  const imgSrc = getImageUrl(listing.image_url);
 
   return (
     <div className="bg-white rounded-2xl shadow hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden group">
@@ -163,9 +162,12 @@ export default function Marketplace() {
     if (filter !== "All") params.set("waste_type", filter);
     API.get(`/listings?${params}`)
       .then((res) => setListings(res.data))
-      .catch(() => showToast("Failed to load listings.", "error"))
+      .catch((err) => showToast(
+        getApiErrorMessage(err, "Failed to load listings."),
+        "error",
+      ))
       .finally(() => setLoading(false));
-  }, [debouncedSearch, filter]);
+  }, [debouncedSearch, filter, showToast]);
 
   useEffect(() => { fetchListings(); }, [fetchListings]);
 

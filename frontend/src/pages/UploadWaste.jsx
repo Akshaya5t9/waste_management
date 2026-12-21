@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { WASTE_TYPES, getWasteType } from "../utils/wasteTypes";
-import API from "../api/api";
+import API, { getApiErrorMessage } from "../api/api";
 
 const UNITS      = ["kg", "tonnes", "litres", "units", "cubic metres"];
 const CONDITIONS = ["New / Surplus", "Lightly Used", "Heavily Used", "Damaged / Scrap"];
@@ -130,7 +130,7 @@ export default function UploadWaste() {
       showToast("Listing submitted for review! ✅");
       setTimeout(() => navigate("/dashboard"), 1200);
     } catch (err) {
-      showToast(err.response?.data?.detail || "Failed to submit listing.", "error");
+      showToast(getApiErrorMessage(err, "Failed to submit listing."), "error");
     } finally {
       setLoading(false);
     }

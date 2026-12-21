@@ -4,7 +4,7 @@ import Button from "../components/Button";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { useAuth } from "../context/AuthContext";
-import API from "../api/api";
+import API, { getApiErrorMessage } from "../api/api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -34,8 +34,10 @@ function Login() {
       showToast("Welcome back!");
       setTimeout(() => navigate("/dashboard"), 800);
     } catch (err) {
-      const msg = err.response?.data?.detail || "Login failed. Please check your credentials.";
-      showToast(msg, "error");
+      showToast(
+        getApiErrorMessage(err, "Login failed. Please check your credentials."),
+        "error",
+      );
     } finally {
       setLoading(false);
     }

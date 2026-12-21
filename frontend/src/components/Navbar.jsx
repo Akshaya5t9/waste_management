@@ -29,10 +29,10 @@ export default function Navbar() {
           <Link to="/"            className={active("/")}>Home</Link>
           <Link to="/marketplace" className={active("/marketplace")}>Marketplace</Link>
           <Link to="/about"       className={active("/about")}>About</Link>
+          <Link to="/upload"      className={active("/upload")}>Upload</Link>
 
           {user ? (
             <>
-              <Link to="/upload"    className={active("/upload")}>Upload</Link>
               <Link to="/dashboard" className={active("/dashboard")}>Dashboard</Link>
               {user.is_admin && (
                 <Link to="/admin" className="text-yellow-200 hover:text-yellow-100 transition font-medium">

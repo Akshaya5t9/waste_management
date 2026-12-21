@@ -4,9 +4,7 @@ import { getWasteType } from "../utils/wasteTypes";
 import { useAuth } from "../context/AuthContext";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
-import API from "../api/api";
-
-const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+import API, { getApiErrorMessage, getImageUrl } from "../api/api";
 
 const CATEGORY_DESC = {
   "Metal Scrap":       "Ferrous and non-ferrous metal offcuts, shavings, turnings, and scrap from manufacturing. Commonly recycled into new alloys and construction materials.",
@@ -49,12 +47,15 @@ export default function CategoryLanding() {
   useEffect(() => {
     API.get(`/listings?waste_type=${encodeURIComponent(wt.label)}`)
       .then((res) => setListings(res.data))
-      .catch(() => {})
+      .catch((err) => showToast(
+        getApiErrorMessage(err, "Failed to load category listings."),
+        "error",
+      ))
       .finally(() => setLoading(false));
     if (user) {
       API.get("/interests/sent").then((r) => setSentIds(new Set(r.data.map((i) => i.listing_id)))).catch(() => {});
     }
-  }, [wt.label, user]);
+  }, [wt.label, user, showToast]);
 
   async function submitInterest(listingId, message) {
     try {
@@ -167,7 +168,7 @@ export default function CategoryLanding() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.map((l) => {
-            const imgSrc = l.image_url ? `${BASE}${l.image_url}` : null;
+            const imgSrc = getImageUrl(l.image_url);
             let extras = {};
             try { if (l.extra_attrs) extras = JSON.parse(l.extra_attrs); } catch {}
 

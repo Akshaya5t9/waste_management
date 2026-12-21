@@ -4,9 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { getWasteType } from "../utils/wasteTypes";
-import API from "../api/api";
-
-const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+import API, { getImageUrl } from "../api/api";
 
 function InterestModal({ listing, onClose, onSubmit }) {
   const [message, setMessage] = useState("");
@@ -82,7 +80,7 @@ export default function ListingDetail() {
 
   const wt      = getWasteType(listing.waste_type);
   const isOwner = user?.id === listing.owner_id;
-  const imgSrc  = listing.image_url ? `${BASE}${listing.image_url}` : null;
+  const imgSrc  = getImageUrl(listing.image_url);
 
   // parse extra_attrs JSON
   let extras = {};

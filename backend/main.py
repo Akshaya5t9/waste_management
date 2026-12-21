@@ -1,5 +1,7 @@
-import os, uuid, shutil
-from fastapi import FastAPI, Depends, HTTPException, status, UploadFile, File, Form
+import os
+import uuid
+from mimetypes import guess_type
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
@@ -16,24 +18,43 @@ from schemas import (
     AdminUserResponse, PlatformStats,
 )
 from auth import hash_password, verify_password, create_access_token, get_current_user, get_admin_user
+from storage import (
+    UPLOAD_DIR,
+    StorageError,
+    delete_image,
+    remote_storage_enabled,
+    store_image,
+    validate_storage_config,
+)
 
-UPLOAD_DIR = "uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+validate_storage_config()
+if not remote_storage_enabled():
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 app = FastAPI(title="AI Waste Exchange API")
 
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+if not remote_storage_enabled():
+    app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 Base.metadata.create_all(bind=engine)
 
@@ -108,10 +129,14 @@ async def create_listing(
         if len(content) > MAX_FILE_SIZE:
             raise HTTPException(400, "Image must be under 5 MB.")
         filename = f"{uuid.uuid4().hex}{ext}"
-        path = os.path.join(UPLOAD_DIR, filename)
-        with open(path, "wb") as f:
-            f.write(content)
-        image_url = f"/uploads/{filename}"
+        try:
+            image_url = store_image(
+                filename,
+                content,
+                image.content_type or guess_type(filename)[0] or "application/octet-stream",
+            )
+        except StorageError as exc:
+            raise HTTPException(502, "Image storage is unavailable. Please try again.") from exc
 
     listing = WasteListing(
         title=title, waste_type=waste_type, quantity=quantity,
@@ -144,12 +169,6 @@ def get_listings(
 @app.get("/listings/counts")
 def listing_counts(db: Session = Depends(get_db)):
     """Returns active listing count per waste type for the home page."""
-    rows = (
-        db.query(WasteListing.waste_type, db.query(WasteListing).filter(
-            WasteListing.status == ListingStatus.active,
-            WasteListing.waste_type == WasteListing.waste_type,
-        ).count)
-    )
     from sqlalchemy import func
     results = (
         db.query(WasteListing.waste_type, func.count(WasteListing.id))
@@ -192,9 +211,10 @@ def delete_listing(listing_id: int, db: Session = Depends(get_db), current_user:
         raise HTTPException(403, "Not your listing.")
     # delete image file if exists
     if listing.image_url:
-        path = listing.image_url.lstrip("/")
-        if os.path.exists(path):
-            os.remove(path)
+        try:
+            delete_image(listing.image_url)
+        except StorageError as exc:
+            raise HTTPException(502, "Could not delete the listing image. Please try again.") from exc
     db.delete(listing)
     db.commit()
 
@@ -295,8 +315,9 @@ def admin_delete_listing(listing_id: int, db: Session = Depends(get_db), _: User
     if not listing:
         raise HTTPException(404, "Listing not found.")
     if listing.image_url:
-        path = listing.image_url.lstrip("/")
-        if os.path.exists(path):
-            os.remove(path)
+        try:
+            delete_image(listing.image_url)
+        except StorageError as exc:
+            raise HTTPException(502, "Could not delete the listing image. Please try again.") from exc
     db.delete(listing)
     db.commit()

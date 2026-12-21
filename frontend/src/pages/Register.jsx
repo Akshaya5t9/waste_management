@@ -4,7 +4,7 @@ import Button from "../components/Button";
 import Toast from "../components/Toast";
 import { useToast } from "../hooks/useToast";
 import { useAuth } from "../context/AuthContext";
-import API from "../api/api";
+import API, { getApiErrorMessage } from "../api/api";
 
 function Register() {
   const [company, setCompany] = useState("");
@@ -38,8 +38,10 @@ function Register() {
       showToast("Account created! Welcome 🎉");
       setTimeout(() => navigate("/dashboard"), 1000);
     } catch (err) {
-      const msg = err.response?.data?.detail || "Registration failed. Please try again.";
-      showToast(msg, "error");
+      showToast(
+        getApiErrorMessage(err, "Registration failed. Please try again."),
+        "error",
+      );
     } finally {
       setLoading(false);
     }

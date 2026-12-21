@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { WASTE_TYPES } from "../utils/wasteTypes";
-import API from "../api/api";
+import API, { API_URL_ERROR, API_URL_MISSING } from "../api/api";
 
 const STEPS = [
   { num: "01", title: "Register your company",  desc: "Create a free account in under a minute. All you need is your company name and email.", icon: "🏢" },
@@ -35,6 +35,7 @@ function CategoryCard({ wt, count }) {
 export default function Home() {
   const [stats,  setStats]  = useState({ listings: "—", companies: "—" });
   const [counts, setCounts] = useState({});
+  const [apiError, setApiError] = useState("");
 
   useEffect(() => {
     API.get("/listings")
@@ -43,11 +44,19 @@ export default function Home() {
         const companies = new Set(listings.map((l) => l.owner_id)).size;
         setStats({ listings: listings.length, companies });
       })
-      .catch(() => {});
+      .catch(() => setApiError(
+        API_URL_MISSING
+          ? API_URL_ERROR
+          : "Could not load live marketplace data. Check that the backend is deployed and reachable.",
+      ));
 
     API.get("/listings/counts")
       .then((res) => setCounts(res.data))
-      .catch(() => {});
+      .catch(() => setApiError(
+        API_URL_MISSING
+          ? API_URL_ERROR
+          : "Could not load live marketplace data. Check that the backend is deployed and reachable.",
+      ));
   }, []);
 
   return (
@@ -83,6 +92,12 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {apiError && (
+        <div role="alert" className="bg-amber-50 border-b border-amber-200 px-4 py-3 text-center text-sm text-amber-900">
+          {apiError}
+        </div>
+      )}
 
       {/* ── Stats strip ── */}
       <section className="bg-green-700 text-white">

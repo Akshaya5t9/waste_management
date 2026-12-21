@@ -39,7 +39,7 @@ class WasteListing(Base):
     price_type  = Column(String, nullable=True)   # free / negotiable / fixed
     price_value = Column(Float,  nullable=True)   # only set when price_type == fixed
     extra_attrs = Column(String, nullable=True)   # JSON string of category-specific fields
-    image_url   = Column(String, nullable=True)   # relative path served by /uploads
+    image_url   = Column(String, nullable=True)   # local upload path or public storage URL
     status      = Column(Enum(ListingStatus), default=ListingStatus.pending, nullable=False)
     created_at  = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
